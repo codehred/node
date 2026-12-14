@@ -1,0 +1,63 @@
+# Dependencies
+node_modules/
+.npm/
+.yarn/
+.pnpm-store/
+
+# Environment variables and local secrets
+.env
+.env.*
+*.env
+!.env.example
+!.env.sample
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build and test output
+dist/
+build/
+coverage/
+.nyc_output/
+
+# Cache and temporary files
+.cache/
+.parcel-cache/
+.vite/
+.tmp/
+tmp/
+temp/
+*.tmp
+*.pid
+*.seed
+*.pid.lock
+
+# Native and compiled files
+*.node
+*.so
+*.dylib
+*.dll
+*.exe
+
+# Uploaded or generated local data
+uploads/
+public/uploads/
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+
+# IDEs and tools
+*.code-workspace
+.eslintcache
+.prettier-cache
