@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Hybridge Editorial — Publicación digital de ensayo, tecnología y pensamiento crítico.">
+  <meta name="theme-color" content="#02157A">
+  <title>HYBRIDGE — Revista Editorial &amp; Mesa de Redacción</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2302157A'/%3E%3Crect x='4' y='24' width='24' height='4' fill='%23C8F135'/%3E%3Ctext x='6' y='20' fill='%23FAFAFA' font-family='Arial Black,sans-serif' font-size='16' font-weight='900'%3EH%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Work+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+  <header class="site-header">
+    <div class="edition-strip">
+      <div class="container edition-strip-inner">
+        <div class="edition-meta">
+          <span class="status-dot" id="api-status-dot" aria-hidden="true"></span>
+          <span class="mono-meta" id="edition-date">EDICIÓN DIGITAL</span>
+          <span class="meta-divider" aria-hidden="true">/</span>
+          <span class="mono-meta" id="edition-stats">0 ENSAYOS · 0 FIRMAS</span>
+        </div>
+        <div class="edition-auth" id="header-auth-bar">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-open-login">Iniciar sesión</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-open-signup">Crear cuenta</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="masthead-bar">
+      <div class="container masthead-inner">
+        <div class="brand-block">
+          <a href="#portada" class="brand-wordmark" id="brand-home-link">HYBRIDGE</a>
+          <span class="brand-rubric">CUADERNO DE OPINIÓN Y CULTURA TÉCNICA</span>
+        </div>
+
+        <nav class="primary-nav" aria-label="Navegación editorial">
+          <button type="button" class="nav-tab is-active" data-nav="portada">Portada</button>
+          <button type="button" class="nav-tab" data-nav="autores">Firmas</button>
+          <button type="button" class="nav-tab" data-nav="redaccion">
+            <span>Mesa de Redacción</span>
+            <span class="lock-tag" id="nav-lock-tag">JWT</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+
+  <main id="main-content" class="main-shell">
+    <!-- VISTA 1: PORTADA Y ARCHIVO -->
+    <section id="view-portada" class="view-section" aria-labelledby="portada-heading">
+      <h1 id="portada-heading" class="sr-only">Portada editorial</h1>
+
+      <div class="container">
+        <div id="hero-region" class="hero-region"></div>
+
+        <div class="archive-toolbar" role="search" aria-label="Filtrar publicaciones">
+          <div class="toolbar-header">
+            <div>
+              <span class="overline">ARCHIVO DE PUBLICACIONES</span>
+              <h2 class="subhead">Índice general</h2>
+            </div>
+            <div class="toolbar-controls">
+              <div class="search-field">
+                <label for="search-posts-input" class="sr-only">Buscar por título o contenido</label>
+                <input
+                  type="search"
+                  id="search-posts-input"
+                  class="text-input"
+                  placeholder="Buscar en el archivo..."
+                  maxlength="120"
+                  autocomplete="off"
+                >
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-sort-toggle" data-order="desc">
+                Más recientes
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-hero-compose">
+                Publicar ensayo
+              </button>
+            </div>
+          </div>
+
+          <div class="chip-bar" id="author-filter-chips" role="group" aria-label="Filtrar por firma"></div>
+        </div>
+
+        <div id="posts-grid-region" class="posts-grid-region"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: LECTURA DE ARTÍCULO -->
+    <section id="view-articulo" class="view-section is-hidden" aria-labelledby="article-view-title">
+      <div class="container">
+        <div class="article-top-bar">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-back-portada">
+            Volver a portada
+          </button>
+          <div class="article-owner-actions" id="article-owner-actions"></div>
+        </div>
+
+        <article class="article-reader" id="article-reader-content">
+          <h1 id="article-view-title" class="headline">Cargando artículo</h1>
+        </article>
+      </div>
+    </section>
+
+    <!-- VISTA 3: DIRECTORIO Y GESTIÓN DE FIRMAS (AUTORES) -->
+    <section id="view-autores" class="view-section is-hidden" aria-labelledby="autores-heading">
+      <div class="container">
+        <div class="section-masthead">
+          <div>
+            <span class="overline">DIRECTORIO DE COLUMNISTAS</span>
+            <h1 id="autores-heading" class="display-title">Firmas de la casa</h1>
+          </div>
+          <p class="section-lede">
+            Consulta los ensayos publicados por cada autor o autentícate con Passport JWT para registrar, editar y dar de baja firmas en el catálogo.
+          </p>
+        </div>
+
+        <div class="authors-layout">
+          <aside class="author-manage-panel card card-elevated" aria-labelledby="author-form-title">
+            <span class="overline" id="author-form-overline">GESTIÓN PROTEGIDA · PASSPORT JWT</span>
+            <h2 id="author-form-title" class="subhead">Registrar nueva firma</h2>
+            <p class="panel-note" id="author-auth-hint">
+              Los endpoints POST, PATCH y DELETE de autores requieren un token Bearer válido.
+            </p>
+
+            <form id="author-form" novalidate>
+              <input type="hidden" id="author-edit-id" value="">
+              <div class="field-group">
+                <label class="field-label" for="author-name-input">Nombre completo de la firma</label>
+                <input
+                  type="text"
+                  id="author-name-input"
+                  class="text-input"
+                  placeholder="Ej. Elena Poniatowska"
+                  maxlength="120"
+                  required
+                >
+                <span class="helper-text" id="author-form-error" role="alert"></span>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="author-submit-btn">Guardar firma</button>
+                <button type="button" class="btn btn-secondary is-hidden" id="author-cancel-edit-btn">Cancelar edición</button>
+              </div>
+            </form>
+          </aside>
+
+          <div class="authors-directory" id="authors-list-region"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 4: MESA DE REDACCIÓN (CREAR / EDITAR POSTS) -->
+    <section id="view-redaccion" class="view-section is-hidden" aria-labelledby="redaccion-heading">
+      <div class="container">
+        <div class="section-masthead">
+          <div>
+            <span class="overline" id="composer-mode-overline">MESA DE REDACCIÓN · RUTA PROTEGIDA</span>
+            <h1 id="redaccion-heading" class="display-title">Nuevo ensayo</h1>
+          </div>
+          <div class="composer-masthead-actions">
+            <button type="button" class="btn btn-secondary btn-sm is-hidden" id="btn-reset-composer">
+              Limpiar borrador
+            </button>
+          </div>
+        </div>
+
+        <div id="composer-guard-banner" class="guard-banner is-hidden">
+          <div class="guard-banner-copy">
+            <span class="overline">ACCESO RESTRINGIDO · 401 GUARD</span>
+            <h2 class="subhead">Autenticación requerida para publicar o editar</h2>
+            <p>
+              Los endpoints <code>POST /api/posts</code>, <code>PATCH /api/posts/:id</code> y <code>DELETE /api/posts/:id</code> están protegidos con Passport.js (estrategia JWT). Inicia sesión para habilitar la mesa de redacción.
+            </p>
+          </div>
+          <div class="guard-banner-actions">
+            <button type="button" class="btn btn-primary" id="btn-guard-login">Iniciar sesión</button>
+            <button type="button" class="btn btn-secondary" id="btn-guard-signup">Crear cuenta</button>
+          </div>
+        </div>
+
+        <div class="composer-grid" id="composer-workspace">
+          <form id="post-form" class="card composer-form" novalidate>
+            <input type="hidden" id="post-edit-id" value="">
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="post-author-select">Firma responsable</label>
+                <button type="button" class="link-action" id="btn-quick-author">+ Nueva firma</button>
+              </div>
+              <select id="post-author-select" class="text-input" required>
+                <option value="">Selecciona una firma...</option>
+              </select>
+            </div>
+
+            <div id="quick-author-box" class="quick-author-box is-hidden">
+              <label class="field-label" for="quick-author-input">Crear firma al instante</label>
+              <div class="quick-author-row">
+                <input
+                  type="text"
+                  id="quick-author-input"
+                  class="text-input"
+                  placeholder="Nombre del autor"
+                  maxlength="120"
+                >
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-save-quick-author">Crear</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="post-title-input">Titular del ensayo</label>
+                <span class="mono-meta" id="title-char-count">0 / 200</span>
+              </div>
+              <input
+                type="text"
+                id="post-title-input"
+                class="text-input"
+                placeholder="Un titular directo y con postura propia"
+                maxlength="200"
+                required
+              >
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="post-content-input">Cuerpo del texto</label>
+                <span class="mono-meta" id="content-word-count">0 palabras · 1 min lectura</span>
+              </div>
+              <textarea
+                id="post-content-input"
+                class="text-input text-area"
+                rows="12"
+                placeholder="Escribe el desarrollo del ensayo. Separa los párrafos con una línea en blanco para maquetar automáticamente la edición y destacar la cita central."
+                maxlength="50000"
+                required
+              ></textarea>
+              <span class="helper-text">Separa párrafos con doble salto de línea. El segundo párrafo se destacará como cita editorial si supera 60 caracteres.</span>
+            </div>
+
+            <div class="helper-text helper-error" id="post-form-error" role="alert"></div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="post-submit-btn">Publicar en portada</button>
+              <button type="button" class="btn btn-secondary is-hidden" id="post-cancel-edit-btn">Cancelar edición</button>
+            </div>
+          </form>
+
+          <aside class="card card-elevated live-preview-panel" aria-label="Previsualización tipográfica">
+            <div class="preview-header">
+              <span class="overline">PRUEBA DE GALERADA EN VIVO</span>
+              <span class="mono-meta">VOICEBOX · PALETA HYBRIDGE</span>
+            </div>
+            <div id="composer-live-preview" class="preview-body"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-wordmark">HYBRIDGE</span>
+        <p class="footer-copy">
+          Arquitectura RESTful con Express, Sequelize, PostgreSQL y autenticación Passport.js (Local + JWT HS256).
+        </p>
+      </div>
+      <div class="footer-meta mono-meta">
+        <span>ENDPOINTS PROTEGIDOS: POST · PATCH · DELETE</span>
+        <span>CSP · RATE LIMIT · TIMING SHIELD</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL DE AUTENTICACIÓN (LOGIN / SIGNUP) -->
+  <div class="modal-backdrop is-hidden" id="auth-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-dialog card card-elevated">
+      <div class="modal-top">
+        <div>
+          <span class="overline">CREDENCIALES EDITORIALES · PASSPORT.JS</span>
+          <h2 id="auth-modal-title" class="subhead">Iniciar sesión</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-auth-modal" aria-label="Cerrar ventana">
+          Cerrar [ESC]
+        </button>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab is-active" data-auth-mode="login" role="tab" aria-selected="true">
+          Iniciar sesión
+        </button>
+        <button type="button" class="auth-tab" data-auth-mode="signup" role="tab" aria-selected="false">
+          Crear cuenta
+        </button>
+      </div>
+
+      <form id="auth-form" novalidate>
+        <div class="field-group is-hidden" id="auth-name-group">
+          <label class="field-label" for="auth-name-input">Nombre del editor</label>
+          <input
+            type="text"
+            id="auth-name-input"
+            class="text-input"
+            placeholder="Karol Editor"
+            maxlength="120"
+            autocomplete="name"
+          >
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="auth-email-input">Correo electrónico</label>
+          <input
+            type="email"
+            id="auth-email-input"
+            class="text-input"
+            placeholder="editor@hybridge.blog"
+            maxlength="254"
+            autocomplete="email"
+            required
+          >
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="auth-password-input">Contraseña</label>
+          <input
+            type="password"
+            id="auth-password-input"
+            class="text-input"
+            placeholder="Mínimo 8 caracteres"
+            minlength="8"
+            maxlength="72"
+            autocomplete="current-password"
+            required
+          >
+          <span class="helper-text">Entre 8 y 72 bytes. Protegida con bcrypt (factor de costo 12).</span>
+        </div>
+
+        <div class="helper-text helper-error" id="auth-form-error" role="alert"></div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="auth-submit-btn">Entrar con JWT</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

@@ -3,75 +3,108 @@
 const express = require('express');
 const { Author } = require('../models');
 const authenticate = require('../middleware/authenticate');
-const router = express.Router();
+const { parseId, normalizeSingleLine } = require('../utils/validation');
 
-function parseId(value) {
-  const id = Number(value);
-  return Number.isInteger(id) && id > 0 ? id : null;
+const router = express.Router();
+const MAX_AUTHOR_NAME_LENGTH = 120;
+
+function validateAuthorName(body) {
+  const rawName = body && typeof body === 'object' && !Array.isArray(body) ? body.name : undefined;
+  const name = normalizeSingleLine(rawName);
+  if (!name) {
+    return { error: 'name es requerido' };
+  }
+  if (name.length > MAX_AUTHOR_NAME_LENGTH) {
+    return { error: `name no puede exceder ${MAX_AUTHOR_NAME_LENGTH} caracteres` };
+  }
+  return { name };
 }
 
-router.post('/', authenticate, async (req, res) => {
-  const name = req.body && req.body.name;
-  if (typeof name !== 'string' || !name.trim()) {
-    return res.status(400).json({ error: 'name es requerido' });
-  }
+router.post('/', authenticate, async (req, res, next) => {
+  try {
+    const { name, error } = validateAuthorName(req.body);
+    if (error) {
+      return res.status(400).json({ error });
+    }
 
-  const author = await Author.create({ name: name.trim() });
-  return res.status(201).json(author);
+    const author = await Author.create({ name });
+    return res.status(201).json(author);
+  } catch (error) {
+    return next(error);
+  }
 });
 
-router.get('/', async (req, res) => {
-  const authors = await Author.findAll({ order: [['id', 'ASC']] });
-  return res.json(authors);
+router.get('/', async (req, res, next) => {
+  try {
+    const authors = await Author.findAll({ order: [['id', 'ASC']] });
+    return res.json(authors);
+  } catch (error) {
+    return next(error);
+  }
 });
 
-router.get('/:id', async (req, res) => {
-  const id = parseId(req.params.id);
-  if (!id) {
-    return res.status(400).json({ error: 'id inválido' });
-  }
+router.get('/:id', async (req, res, next) => {
+  try {
+    const id = parseId(req.params.id);
+    if (!id) {
+      return res.status(400).json({ error: 'id inválido' });
+    }
 
-  const author = await Author.findByPk(id);
-  if (!author) {
-    return res.status(404).json({ error: 'Autor no encontrado' });
-  }
+    const author = await Author.findByPk(id);
+    if (!author) {
+      return res.status(404).json({ error: 'Autor no encontrado' });
+    }
 
-  return res.json(author);
+    return res.json(author);
+  } catch (error) {
+    return next(error);
+  }
 });
 
-router.patch('/:id', authenticate, async (req, res) => {
-  const id = parseId(req.params.id);
-  if (!id) {
-    return res.status(400).json({ error: 'id inválido' });
+async function updateAuthorHandler(req, res, next) {
+  try {
+    const id = parseId(req.params.id);
+    if (!id) {
+      return res.status(400).json({ error: 'id inválido' });
+    }
+
+    const { name, error } = validateAuthorName(req.body);
+    if (error) {
+      return res.status(400).json({ error });
+    }
+
+    const author = await Author.findByPk(id);
+    if (!author) {
+      return res.status(404).json({ error: 'Autor no encontrado' });
+    }
+
+    await author.update({ name });
+    return res.json(author);
+  } catch (error) {
+    return next(error);
   }
+}
 
-  const name = req.body && req.body.name;
-  if (typeof name !== 'string' || !name.trim()) {
-    return res.status(400).json({ error: 'name es requerido' });
+router.patch('/:id', authenticate, updateAuthorHandler);
+router.put('/:id', authenticate, updateAuthorHandler);
+
+router.delete('/:id', authenticate, async (req, res, next) => {
+  try {
+    const id = parseId(req.params.id);
+    if (!id) {
+      return res.status(400).json({ error: 'id inválido' });
+    }
+
+    const author = await Author.findByPk(id);
+    if (!author) {
+      return res.status(404).json({ error: 'Autor no encontrado' });
+    }
+
+    await author.destroy();
+    return res.status(204).end();
+  } catch (error) {
+    return next(error);
   }
-
-  const author = await Author.findByPk(id);
-  if (!author) {
-    return res.status(404).json({ error: 'Autor no encontrado' });
-  }
-
-  await author.update({ name: name.trim() });
-  return res.json(author);
-});
-
-router.delete('/:id', authenticate, async (req, res) => {
-  const id = parseId(req.params.id);
-  if (!id) {
-    return res.status(400).json({ error: 'id inválido' });
-  }
-
-  const author = await Author.findByPk(id);
-  if (!author) {
-    return res.status(404).json({ error: 'Autor no encontrado' });
-  }
-
-  await author.destroy();
-  return res.status(204).end();
 });
 
 module.exports = router;

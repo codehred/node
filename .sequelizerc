@@ -1,2 +1,11 @@
+'use strict';
+
 const path = require('path');
-require('dotenv').config({ path: path.resolve(__dirname, 'seeders/.env') });
+require('./config/env');
+
+module.exports = {
+  config: path.resolve(__dirname, 'config', 'config.js'),
+  'models-path': path.resolve(__dirname, 'models'),
+  'migrations-path': path.resolve(__dirname, 'migrations'),
+  'seeders-path': path.resolve(__dirname, 'seeders')
+};
