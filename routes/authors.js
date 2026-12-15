@@ -2,6 +2,7 @@
 
 const express = require('express');
 const { Author } = require('../models');
+const authenticate = require('../middleware/authenticate');
 const router = express.Router();
 
 function parseId(value) {
@@ -9,7 +10,7 @@ function parseId(value) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-router.post('/', async (req, res) => {
+router.post('/', authenticate, async (req, res) => {
   const name = req.body && req.body.name;
   if (typeof name !== 'string' || !name.trim()) {
     return res.status(400).json({ error: 'name es requerido' });
@@ -38,7 +39,7 @@ router.get('/:id', async (req, res) => {
   return res.json(author);
 });
 
-router.patch('/:id', async (req, res) => {
+router.patch('/:id', authenticate, async (req, res) => {
   const id = parseId(req.params.id);
   if (!id) {
     return res.status(400).json({ error: 'id inválido' });
@@ -58,7 +59,7 @@ router.patch('/:id', async (req, res) => {
   return res.json(author);
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', authenticate, async (req, res) => {
   const id = parseId(req.params.id);
   if (!id) {
     return res.status(400).json({ error: 'id inválido' });

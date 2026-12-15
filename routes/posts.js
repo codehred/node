@@ -2,6 +2,7 @@
 
 const express = require('express');
 const { Author, Post } = require('../models');
+const authenticate = require('../middleware/authenticate');
 const router = express.Router();
 const authorInclude = { model: Author, as: 'author' };
 
@@ -14,7 +15,7 @@ async function findAuthor(authorId) {
   return Author.findByPk(authorId);
 }
 
-router.post('/', async (req, res) => {
+router.post('/', authenticate, async (req, res) => {
   const body = req.body || {};
   const authorId = parseId(body.authorId);
   if (
@@ -59,7 +60,7 @@ router.get('/:id', async (req, res) => {
   return res.json(post);
 });
 
-router.patch('/:id', async (req, res) => {
+router.patch('/:id', authenticate, async (req, res) => {
   const id = parseId(req.params.id);
   if (!id) {
     return res.status(400).json({ error: 'id inválido' });
@@ -102,7 +103,7 @@ router.patch('/:id', async (req, res) => {
   return res.json(post);
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', authenticate, async (req, res) => {
   const id = parseId(req.params.id);
   if (!id) {
     return res.status(400).json({ error: 'id inválido' });
